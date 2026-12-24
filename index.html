@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<meta name="description" content="Multi-goal earnings dashboard and unified payment history">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Earnings Dashboard</title>
+<style>
+:root{color-scheme:dark;--bg:#09111d;--panel:#131f30;--panel2:#0e1928;--muted:#9aa9bd;--line:#293950;--green:#42d49a;--cyan:#57cbd0;--text:#f2f6fb;--red:#ff8a9a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#15253a 0,#09111d 58%);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+main{max-width:760px;margin:auto;padding:20px 15px 44px}.header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.eyebrow{font-size:11px;letter-spacing:.14em;color:var(--muted);font-weight:800}.header h1{font-size:25px;margin:4px 0 0;letter-spacing:-.5px}.pill{font-size:11px;padding:6px 10px;border-radius:30px;background:#15392f;color:#a6f4d1;border:1px solid #28644f}
+.nav{display:flex;gap:8px;margin:0 0 14px}.nav button{width:auto;flex:1;margin:0;padding:11px;background:#17263a;color:#b8c6d8}.nav button.active{background:var(--green);color:#062117}
+.card{background:rgba(19,31,48,.96);border:1px solid var(--line);border-radius:19px;padding:16px;margin:12px 0;box-shadow:0 12px 35px #0002}.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}.section-head h2,.card h2{font-size:17px;margin:0}.muted{color:var(--muted);font-size:12px}.big{font-size:36px;line-height:1.15;font-weight:850;letter-spacing:-1.3px;color:var(--green);font-variant-numeric:tabular-nums}.goal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:10px}.goal-card{background:#0d1928;border:1px solid #2a3a50;border-radius:16px;padding:14px;min-width:0}.goal-title{font-weight:750;font-size:15px;overflow-wrap:anywhere}.goal-sub{font-size:11px;color:var(--muted);margin-top:3px}.goal-number{font-size:25px;font-weight:800;margin:10px 0 2px;font-variant-numeric:tabular-nums}.rail{height:12px;border-radius:20px;background:#26374d;position:relative;margin:12px 0 7px;overflow:visible}.fill{height:100%;width:0;border-radius:20px;background:linear-gradient(90deg,var(--green),var(--cyan));transition:width .25s}.rail.over{background:linear-gradient(90deg,#26374d 0 72%,#33465a 72%);height:15px;border:1px solid #496078}.rail.over:before{content:"";position:absolute;left:72%;top:-5px;height:23px;border-left:2px dashed #f5d27c;z-index:2}.rail.over .fill{background:linear-gradient(90deg,var(--green),var(--cyan),#c0f5dd)}.milestone-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--muted)}.goal-foot{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:10px}.tag{font-size:10px;color:#c8d6e8;background:#1b2a3e;border-radius:20px;padding:5px 8px}.actions{display:flex;gap:7px}.mini{width:auto;padding:7px 9px;margin:0;background:#26364c;color:#dbe7f5;font-size:11px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:13px}.stat{background:#0d1928;padding:11px;border-radius:12px;min-width:0}.stat span{font-size:11px;color:var(--muted)}.stat b{display:block;font-size:18px;margin-top:4px;overflow-wrap:anywhere}
+.field{margin:13px 0}.field label{display:block;color:#c6d3e2;font-size:12px;margin-bottom:7px;font-weight:650}input,select{width:100%;padding:13px 12px;border:1px solid #364961;border-radius:11px;background:#0b1625;color:#f6f8fc;font:inherit;min-width:0}input:focus,select:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px #57cbd022}.row{display:grid;grid-template-columns:1fr auto;gap:8px}.duration-row{display:grid;grid-template-columns:1fr 115px;gap:8px}.hint{font-size:11px;color:var(--muted);line-height:1.45;margin-top:6px}
+.calc{background:#0d1928;padding:12px;border-radius:13px;margin-top:13px}.line{display:flex;justify-content:space-between;gap:10px;margin:7px 0;font-size:13px}.line b{font-variant-numeric:tabular-nums}
+button{border:0;border-radius:11px;padding:13px 15px;background:var(--green);color:#062117;font-weight:800;font-size:14px;width:100%;margin-top:12px;cursor:pointer}button:disabled{opacity:.4;cursor:not-allowed}.secondary{background:#26364c;color:#e4edf8}.danger{background:#492733;color:#ffd8df;width:auto;padding:7px 9px;font-size:11px;margin:0}
+.entry{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}.entry:first-child{border-top:0}.entry small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.entry-right{text-align:right;white-space:nowrap}.entry-right b{display:block;margin-bottom:6px;font-variant-numeric:tabular-nums}
+.empty{padding:20px 5px;text-align:center;color:var(--muted);font-size:13px}.hidden{display:none!important}.footer{text-align:center;color:var(--muted);font-size:10px;margin-top:18px}.success{color:var(--green)}.warn{color:#f5d27c}
+@media(max-width:420px){.stats{grid-template-columns:1fr 1fr}.big{font-size:32px}.card{padding:14px}.goal-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+ <div class="header"><div><div class="eyebrow">PERSONAL EARNINGS WORKSPACE</div><h1>Earnings dashboard</h1></div><span class="pill">LOCAL APP</span></div>
+ <div class="nav"><button class="active" data-tab="dashboard">Dashboard</button><button data-tab="add">Add entry</button><button data-tab="history">Payment history</button></div>
+
+ <section id="dashboard">
+  <div class="card">
+   <div class="section-head"><h2>All-goals overview</h2><span class="muted" id="goalCount">1 goal</span></div>
+   <div class="stats">
+    <div class="stat"><span>Tracked total</span><b id="allTotal">$144.54</b></div>
+    <div class="stat"><span>Active goals</span><b id="activeGoals">1</b></div>
+    <div class="stat"><span>Payments logged</span><b id="paymentCount">1</b></div>
+   </div>
+  </div>
+  <div class="section-head"><h2>Your goals</h2><button class="mini" id="showAddGoal" style="width:auto;margin:0">＋ Add goal</button></div>
+  <div id="goals" class="goal-grid"></div>
+  <div id="goalForm" class="card hidden">
+   <h2 id="goalFormTitle">Create a goal</h2>
+   <div class="field"><label for="goalName">Goal / project name</label><input id="goalName" maxlength="50" placeholder="e.g. Outlier Project - 2"></div>
+   <div class="field"><label for="goalTarget">Weekly target ($)</label><input id="goalTarget" type="number" min="0.01" step="0.01" value="800"></div>
+   <div class="field"><label for="goalRate">Hourly task rate ($/hour)</label><input id="goalRate" type="number" min="0" step="0.01" value="25"></div>
+   <button id="saveGoal">Save goal</button><button class="secondary" id="cancelGoal">Cancel</button>
+   <div class="hint">Goals and hourly rates can be edited here. Goal settings remain simple in this version; expanded settings are planned for V2.</div>
+  </div>
+ </section>
+
+ <section id="add" class="hidden">
+  <div class="card">
+   <h2>Add a payment entry</h2>
+   <div class="field"><label for="entryGoal">Attribute this entry to goal</label><select id="entryGoal"></select></div>
+   <div class="field"><label for="duration">Time worked</label><div class="duration-row"><input id="duration" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 90"><select id="durationUnit"><option value="minutes">Minutes</option><option value="hours">Hours</option></select></div><div class="hint">Decimals are supported: 90.5 minutes, 1.25 hours. Seconds are calculated from decimal minutes (e.g. 1.5 minutes = 90 seconds).</div></div>
+   <div class="field"><label for="reward">Mission reward (💲 USD, optional)</label><input id="reward" type="number" min="0" step="0.01" inputmode="decimal" placeholder="$ 0.00"></div>
+   <div class="calc">
+    <div class="line"><span class="muted">Task earnings</span><b id="taskPay">$0.00</b></div>
+    <div class="line"><span class="muted">Mission reward</span><b id="rewardPay">$0.00</b></div>
+    <div class="line"><b>Entry total</b><b id="entryTotal" class="success">$0.00</b></div>
+   </div>
+   <button id="addEntry" disabled>Save payment entry</button><div class="hint" id="entryError"></div>
+  </div>
+ </section>
+
+ <section id="history" class="hidden">
+  <div class="card">
+   <div class="section-head"><h2>Unified payment history</h2><button class="mini" id="exportCsv" style="width:auto;margin:0">Export CSV</button></div>
+   <div class="hint">Every payment is listed here, regardless of which goal it belongs to. Each record carries its goal tag.</div>
+   <div id="ledger" style="margin-top:10px"></div>
+  </div>
+ </section>
+ <div class="footer">Saved on this device · Export CSV for a backup · Not connected to Outlier</div>
+</main>
+<script>
+const STARTING_GOAL={id:'goal-outlier-1',name:'Outlier Project - 1',target:800,rate:25};
+const STARTING_ENTRY={id:'seed-14454',date:'Starting balance',goalId:'goal-outlier-1',goalName:'Outlier Project - 1',hours:0,minutes:0,task:123.09,reward:21.45,total:144.54,timeLabel:'Starting balance'};
+let goals,entries,editingGoal=null;
+try{goals=JSON.parse(localStorage.getItem('earnGoals')||'null');}catch(e){goals=null}
+try{entries=JSON.parse(localStorage.getItem('earnEntries')||'null');}catch(e){entries=null}
+if(!Array.isArray(goals)||!goals.length)goals=[STARTING_GOAL];
+if(!Array.isArray(entries))entries=[STARTING_ENTRY];
+const $=id=>document.getElementById(id);
+const money=n=>'$'+Number(n||0).toFixed(2);
+function save(){localStorage.setItem('earnGoals',JSON.stringify(goals));localStorage.setItem('earnEntries',JSON.stringify(entries));render()}
+function totalFor(gid){return entries.filter(e=>e.goalId===gid).reduce((s,e)=>s+Number(e.total||0),0)}
+function drawGoal(g){
+ const total=totalFor(g.id),pct=total/g.target*100,over=total>g.target;
+ // Normal mode fills to target. Over-goal mode morphs into a milestone rail:
+ // goal marker sits at 72%; current marker advances toward 100% as earnings rise to 2x goal.
+ const currentPos=over?Math.min(100,72+(total/g.target-1)*28):Math.min(72,pct*.72);
+ const fillWidth=over?currentPos:currentPos;
+ const left=Math.max(0,g.target-total);
+ return `<article class="goal-card">
+  <div class="goal-title">${esc(g.name)}</div><div class="goal-sub">Weekly target · ${money(g.target)} · Rate ${money(g.rate)}/hr</div>
+  <div class="goal-number">${money(total)}</div>
+  <div class="rail ${over?'over':''}"><div class="fill" style="width:${fillWidth}%"></div></div>
+  <div class="milestone-labels"><span>${over?'START':'0'}</span><span>${over?'GOAL '+money(g.target):money(g.target)+' goal'}</span><span>${over?'CURRENT '+money(total):Math.min(100,pct).toFixed(1)+'%'}</span></div>
+  <div class="goal-foot"><span class="tag">${over?money(total-g.target)+' above goal':money(left)+' remaining'}</span><div class="actions"><button class="mini" data-edit="${g.id}">Edit</button>${goals.length>1?`<button class="danger" data-remove="${g.id}">Delete</button>`:''}</div></div>
+ </article>`;
+}
+function render(){
+ $('goals').innerHTML=goals.map(drawGoal).join('');
+ const all=entries.reduce((s,e)=>s+Number(e.total||0),0);
+ $('allTotal').textContent=money(all);$('activeGoals').textContent=goals.length;$('paymentCount').textContent=entries.length;$('goalCount').textContent=goals.length+' goal'+(goals.length===1?'':'s');
+ $('entryGoal').innerHTML=goals.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join('');
+ $('ledger').innerHTML=entries.length?entries.slice().reverse().map(e=>`<div class="entry"><div><b>${esc(e.date)} · ${esc(e.timeLabel||'')}</b><small><span class="tag">${esc(e.goalName||goalName(e.goalId))}</span> · Task ${money(e.task)} · Reward ${money(e.reward)}</small></div><div class="entry-right"><b>${money(e.total)}</b>${e.id!=='seed-14454'?`<button class="danger" data-delete="${e.id}">Delete</button>`:''}</div></div>`).join(''):'<div class="empty">No payment entries yet.</div>';
+ document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editGoal(b.dataset.edit));
+ document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{const id=b.dataset.remove;if(!confirm('Delete this goal? Existing payment records will remain in history with their original goal tag.'))return;goals=goals.filter(g=>g.id!==id);save()});
+ document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{if(!confirm('Delete this payment entry?'))return;entries=entries.filter(e=>e.id!==b.dataset.delete);save()});
+ calcEntry();
+}
+function goalName(id){return goals.find(g=>g.id===id)?.name||'Archived goal'}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function editGoal(id){const g=goals.find(x=>x.id===id);if(!g)return;editingGoal=id;$('goalFormTitle').textContent='Edit goal';$('goalName').value=g.name;$('goalTarget').value=g.target;$('goalRate').value=g.rate;$('goalForm').classList.remove('hidden');$('goalName').focus()}
+function newGoal(){editingGoal=null;$('goalFormTitle').textContent='Create a goal';$('goalName').value='';$('goalTarget').value='800';$('goalRate').value='25';$('goalForm').classList.remove('hidden')}
+$('showAddGoal').onclick=newGoal;$('cancelGoal').onclick=()=>$('goalForm').classList.add('hidden');
+$('saveGoal').onclick=()=>{const name=$('goalName').value.trim(),target=Number($('goalTarget').value),rate=Number($('goalRate').value);if(!name||target<=0||rate<0||!Number.isFinite(target)||!Number.isFinite(rate)){alert('Enter a name, a positive target, and a valid hourly rate.');return}
+ if(editingGoal){const g=goals.find(x=>x.id===editingGoal);g.name=name;g.target=target;g.rate=rate;entries.forEach(e=>{if(e.goalId===g.id)e.goalName=name})}
+ else goals.push({id:'goal-'+Date.now(),name,target,rate});
+ $('goalForm').classList.add('hidden');save()};
+function calcEntry(){const g=goals.find(x=>x.id===$('entryGoal').value)||goals[0];const n=Number($('duration').value),unit=$('durationUnit').value;const valid=$('duration').value!==''&&Number.isFinite(n)&&n>0;const hrs=valid?(unit==='hours'?n:n/60):0;const task=hrs*(g?.rate||25);const reward=Math.max(0,Number($('reward').value)||0);$('taskPay').textContent=money(task);$('rewardPay').textContent=money(reward);$('entryTotal').textContent=money(task+reward);$('addEntry').disabled=!valid;$('entryError').textContent=$('duration').value&&!valid?'Enter a positive duration.':''}
+['duration','durationUnit','reward','entryGoal'].forEach(id=>$(id).addEventListener('input',calcEntry));
+$('entryGoal').addEventListener('change',calcEntry);
+$('addEntry').onclick=()=>{const g=goals.find(x=>x.id===$('entryGoal').value)||goals[0];const n=Number($('duration').value);if(!g||!Number.isFinite(n)||n<=0)return;const unit=$('durationUnit').value,hrs=unit==='hours'?n:n/60,minutes=hrs*60,task=hrs*g.rate,reward=Math.max(0,Number($('reward').value)||0);const label=unit==='hours'?`${n} hour${n===1?'':'s'}`:`${n} minute${n===1?'':'s'}`;entries.push({id:'entry-'+Date.now(),date:new Date().toLocaleString(),goalId:g.id,goalName:g.name,hours:hrs,minutes,task,reward,total:task+reward,timeLabel:label});$('duration').value='';$('reward').value='';save();showTab('history')};
+function showTab(tab){document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hidden',s.id!==tab));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+$('exportCsv').onclick=()=>{const rows=[['Date','Goal tag','Time','Hours','Task USD','Reward USD','Total USD'],...entries.map(e=>[e.date,e.goalName||goalName(e.goalId),e.timeLabel,e.hours,e.task,e.reward,e.total])];const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='unified-payment-history.csv';a.click();URL.revokeObjectURL(a.href)};
+render();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
