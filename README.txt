@@ -1,20 +1,13 @@
-EARNINGS DASHBOARD V2
+EARNINGS DASHBOARD V2 — PWA INSTALL FIX
 
-Android install:
-1. Upload all files in this folder to an HTTPS static host (Netlify, GitHub Pages, etc.).
-2. Open the HTTPS page in Chrome on Android.
-3. Use Chrome menu > Install app / Add to Home screen.
+Upload ALL six files in this folder to the ROOT of your existing GitHub repository, replacing index.html, manifest.webmanifest and sw.js:
+- index.html
+- manifest.webmanifest
+- sw.js
+- icon-192.png
+- icon-512.png
+- README.txt
 
-Features:
-- Default weekly goal $800; create/edit multiple goals and targets.
-- Per-goal hourly rate (default $25/hour).
-- Hours/minutes selector; decimal values supported (e.g. 90.5 minutes or 1.25 hours).
-- Optional mission reward in USD with cents.
-- Goal progress morphs after target: dashed goal marker and current-value indicator.
-- Unified payment ledger, tagged with the originating goal.
-- CSV export.
-- Browser-local storage; data stays on this device/browser. Export CSV for backup.
+Then wait for GitHub Pages to redeploy. Open https://grishmaaa.github.io/tracker/ in Chrome, refresh, then use Chrome menu > Install app. If Chrome still offers only a shortcut, clear the site's cached data and reopen the URL.
 
-Starting data:
-- Outlier Project - 1 goal, $800 target, $25/hour.
-- Starting tracked balance $144.54, split into $123.09 task earnings and $21.45 rewards.
+The app stores data locally in the browser. Export CSV for backup.
