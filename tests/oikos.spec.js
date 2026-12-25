@@ -150,3 +150,23 @@ test('keeps the update prompt available and preserves saved goals and earnings a
   expect(afterReload).toEqual(beforeReload);
   await expect(page.locator('.goal-card').filter({ hasText: 'Persistence QA Goal' })).toBeVisible();
 });
+
+test('generates and applies a five-colour theme palette that persists after reload', async ({ page }) => {
+  await openApp(page);
+  await navigate(page, 'settings');
+  await expect(page.locator('.palette-swatch')).toHaveCount(5);
+  const activeName = await page.locator('#paletteName').innerText();
+  await page.locator('#generatePalette').click();
+  await expect(page.locator('.palette-swatch')).toHaveCount(5);
+  const draftName = await page.locator('#paletteName').innerText();
+  expect(draftName).not.toBe(activeName);
+  await page.locator('#applyPalette').click();
+  const storedPalette = await page.evaluate(() => JSON.parse(localStorage.getItem('oikosThemePalette') || 'null'));
+  expect(storedPalette).not.toBeNull();
+  expect(Object.keys(storedPalette.colors)).toEqual(['background', 'surface', 'primary', 'text', 'gold']);
+  const primary = await page.locator('html').evaluate(el => getComputedStyle(el).getPropertyValue('--green').trim());
+  expect(primary).toBe(storedPalette.colors.primary.toLowerCase());
+  await page.reload();
+  const restoredPrimary = await page.locator('html').evaluate(el => getComputedStyle(el).getPropertyValue('--green').trim());
+  expect(restoredPrimary).toBe(storedPalette.colors.primary.toLowerCase());
+});
