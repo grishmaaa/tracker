@@ -1,23 +1,17 @@
 {
-  "name": "Earnings Dashboard",
-  "short_name": "Earnings",
+  "name": "OIKOS — Your Personal Space",
+  "short_name": "OIKOS",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#09111d",
-  "theme_color": "#0b1220",
-  "description": "Multi-goal earnings dashboard and payment history",
+  "background_color": "#11110f",
+  "theme_color": "#11110f",
+  "description": "Your personal workspace for goals, earnings and activity.",
   "icons": [
     {
-      "src": "./icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
+      "src": "./oikos-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
       "purpose": "any"
     }
   ]

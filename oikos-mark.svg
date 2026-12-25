@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="OIKOS house and cat mark">
+  <rect width="512" height="512" fill="#11110f"/>
+  <g fill="none" stroke="#e4c99a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M112 278 248 144q9-9 18 0l132 126q9 9 9 22v91q0 18-18 18H163q-18 0-18-18v-86"/>
+    <path d="M177 399c28-15 55-20 82-7"/>
+    <path d="M231 396c-17-5-28-19-28-37 0-13 7-25 17-32v-24l20 14h26l20-14v24c10 7 17 19 17 32 0 22-17 39-39 39z"/>
+  </g>
+</svg>

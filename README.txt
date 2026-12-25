@@ -1,13 +1,19 @@
-EARNINGS DASHBOARD V2 — PWA INSTALL FIX
+OIKOS — YOUR PERSONAL SPACE
 
-Upload ALL six files in this folder to the ROOT of your existing GitHub repository, replacing index.html, manifest.webmanifest and sw.js:
-- index.html
-- manifest.webmanifest
-- sw.js
-- icon-192.png
-- icon-512.png
-- README.txt
+OIKOS is a personal goals, earnings and activity PWA.
 
-Then wait for GitHub Pages to redeploy. Open https://grishmaaa.github.io/tracker/ in Chrome, refresh, then use Chrome menu > Install app. If Chrome still offers only a shortcut, clear the site's cached data and reopen the URL.
+Deployment files:
+- index.html — app interface and client-side logic
+- manifest.webmanifest — OIKOS install name, theme and icon
+- sw.js — offline app-shell cache
+- oikos-mark.svg — OIKOS house-and-cat brand mark
 
-The app stores data locally in the browser. Export CSV for backup.
+Data compatibility:
+- Existing goals remain in localStorage key earnGoals.
+- Existing payment entries remain in localStorage key earnEntries.
+- Work sessions are stored separately in earnSessions and earnActiveSession.
+- Data stays in this browser; it is not uploaded to a server.
+- Export payment and session CSVs from Settings before clearing browser site data.
+
+GitHub Pages:
+Keep the files in the repository root. Deploy from main / (root).
