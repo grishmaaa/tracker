@@ -7,8 +7,19 @@ Every push to `main` and every pull request targeting `main` runs:
 
 The HTML report, screenshots, videos and traces are uploaded when a browser test fails.
 
-## Important: make checks a true deployment gate
+## Deployment gate
 
-This repository currently publishes with GitHub Pages **Deploy from a branch**. GitHub's built-in branch deployment runs independently of a separate CI workflow, so adding CI checks alone does not block that deployment.
+GitHub Pages is configured to use **GitHub Actions** as its source. The `OIKOS CI` workflow contains a `Deploy to GitHub Pages` job that:
 
-To make the tests gate the live site, change **Settings → Pages → Build and deployment → Source** to **GitHub Actions** and use a Pages deployment workflow whose deploy job has `needs: [static-checks, browser-tests]`. Also require the `OIKOS CI / Static validation` and `OIKOS CI / Browser tests (desktop + mobile Chromium)` checks before merging pull requests. Until that one-time Pages source change and branch rule are applied, CI reports issues but cannot prevent the current branch-based Pages job from deploying a direct push to `main`.
+- runs only for the `main` branch (not pull requests);
+- requires both `static-checks` and `browser-tests` to succeed;
+- publishes the static app and its PWA assets through the official Pages artifact/deployment actions.
+
+A failed validation or browser test therefore prevents that workflow from deploying the site.
+
+For a stricter pull-request merge gate, configure a repository ruleset or branch protection rule for `main` and require these status checks:
+
+- `OIKOS CI / Static validation`
+- `OIKOS CI / Browser tests (desktop + mobile Chromium)`
+
+The deployment dependency already protects the live site from a failing push; required status checks additionally prevent a failing pull request from being merged.
