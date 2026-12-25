@@ -165,8 +165,8 @@ test('generates and applies a five-colour theme palette that persists after relo
   expect(storedPalette).not.toBeNull();
   expect(Object.keys(storedPalette.colors)).toEqual(['background', 'surface', 'primary', 'text', 'gold']);
   const primary = await page.locator('html').evaluate(el => getComputedStyle(el).getPropertyValue('--green').trim());
-  expect(primary).toBe(storedPalette.colors.primary.toLowerCase());
+  expect(primary.toUpperCase()).toBe(storedPalette.colors.primary.toUpperCase());
   await page.reload();
   const restoredPrimary = await page.locator('html').evaluate(el => getComputedStyle(el).getPropertyValue('--green').trim());
-  expect(restoredPrimary).toBe(storedPalette.colors.primary.toLowerCase());
+  expect(restoredPrimary.toUpperCase()).toBe(storedPalette.colors.primary.toUpperCase());
 });
