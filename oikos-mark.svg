@@ -1,8 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="OIKOS house and cat mark">
-  <rect width="512" height="512" fill="#11110f"/>
-  <g fill="none" stroke="#e4c99a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M112 278 248 144q9-9 18 0l132 126q9 9 9 22v91q0 18-18 18H163q-18 0-18-18v-86"/>
-    <path d="M177 399c28-15 55-20 82-7"/>
-    <path d="M231 396c-17-5-28-19-28-37 0-13 7-25 17-32v-24l20 14h26l20-14v24c10 7 17 19 17 32 0 22-17 39-39 39z"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="OIKOS house symbol">
+  <defs>
+    <linearGradient id="oikosGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F7DF98"/>
+      <stop offset=".48" stop-color="#D9AA4E"/>
+      <stop offset="1" stop-color="#B47B2F"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="104" fill="#71866B"/>
+  <path d="M170 300 251 211q10-10 21-1l58 54q9 8 9 21v81q0 15-15 19c-28 3-48 0-73-5-31-6-54-2-74 10" fill="none" stroke="url(#oikosGold)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
