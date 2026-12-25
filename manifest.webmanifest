@@ -4,8 +4,8 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#11110f",
-  "theme_color": "#11110f",
+  "background_color": "#E7ECE3",
+  "theme_color": "#71866B",
   "description": "Your personal workspace for goals, earnings and activity.",
   "icons": [
     {
