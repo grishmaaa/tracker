@@ -43,7 +43,7 @@ test('creates a goal and keeps its payment history isolated', async ({ page }) =
   await page.locator('#entryForm button[type="submit"]').click();
   await expect(page.locator('#entryDialog')).toBeHidden();
 
-  await page.locator('[data-goal-tab="history"]').click();
+  await page.getByRole('button', { name: 'Payment history', exact: true }).click();
   const history = page.locator('.entry-list');
   await expect(history).toContainText('120 minutes');
   await expect(history.locator('.entry-amount')).toContainText('$45.00');
@@ -52,7 +52,7 @@ test('creates a goal and keeps its payment history isolated', async ({ page }) =
   await navigate(page, 'goals');
   const originalGoal = page.locator('.goal-card').filter({ hasText: 'Outlier Project - 1' });
   await originalGoal.locator('[data-open-goal]').click();
-  await page.locator('[data-goal-tab="history"]').click();
+  await page.getByRole('button', { name: 'Payment history', exact: true }).click();
   await expect(page.locator('.entry-list')).toContainText('Starting balance');
   await expect(page.locator('.entry-list')).not.toContainText('120 minutes');
 });
