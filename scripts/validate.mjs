@@ -13,6 +13,7 @@ const assert = (condition, message) => {
 const html = await read('index.html');
 const manifestText = await read('manifest.webmanifest');
 const worker = await read('sw.js');
+const logo = await read('oikos-mark.svg');
 const manifest = JSON.parse(manifestText);
 
 assert(/<!doctype html>/i.test(html), 'HTML document has a doctype');
@@ -20,6 +21,11 @@ assert(/<title>\s*OIKOS\s*<\/title>/i.test(html), 'Document title is OIKOS');
 assert(html.includes('id="view"'), 'Main view mount exists');
 assert(html.includes('id="goalDialog"') && html.includes('id="entryDialog"'), 'Goal and payment dialogs exist');
 assert(html.includes('id="updateNotice"') && html.includes('OIKOS update available'), 'In-app update notification exists');
+assert(html.includes('id="generatePalette"') && html.includes('id="applyPalette"'), 'Five-colour palette generator controls exist');
+assert(html.includes('oikosThemePalette'), 'Theme palette persists independently of earnings data');
+assert(logo.includes('fill="#71866B"') && logo.includes('oikosGold'), 'Logo uses the sage background and gold line');
+assert(!/cat/i.test(logo), 'Logo has no cat');
+assert(manifest.theme_color === '#71866B', 'PWA theme colour matches the sage brand');
 assert(!/localStorage\.clear\s*\(/.test(html), 'App does not clear local storage during normal operation');
 for (const key of ['earnGoals', 'earnEntries', 'earnSessions', 'earnActiveSession']) {
   assert(html.includes(key), 'Existing data key is present: ' + key);
