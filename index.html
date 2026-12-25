@@ -120,38 +120,52 @@ function exportSessions(){const rows=[['Goal','Started at','Ended at','Duration 
 function bindView(){document.querySelectorAll('[data-open-goal]').forEach(b=>b.onclick=()=>showGoal(b.dataset.openGoal));document.querySelectorAll('[data-go-page]').forEach(b=>b.onclick=()=>setPage(b.dataset.goPage));document.querySelectorAll('[data-goal-tab]').forEach(b=>b.onclick=()=>{state.goalTab=b.dataset.goalTab;render()});document.querySelectorAll('[data-period]').forEach(b=>b.onclick=()=>{state.period=b.dataset.period;render()});document.querySelectorAll('[data-delete-entry]').forEach(b=>b.onclick=()=>deleteEntry(b.dataset.deleteEntry));$('overviewAdd')?.addEventListener('click',()=>openEntryDialog());$('goalsAdd')?.addEventListener('click',()=>openGoalDialog());$('overviewAddGoal')?.addEventListener('click',()=>openGoalDialog());$('goalAddPayment')?.addEventListener('click',()=>openEntryDialog(state.goalId));$('editCurrentGoal')?.addEventListener('click',()=>openGoalDialog(state.goalId));$('deleteCurrentGoal')?.addEventListener('click',()=>deleteGoal(state.goalId));$('startSession')?.addEventListener('click',startSession);$('stopSession')?.addEventListener('click',stopSession);$('activityGoal')?.addEventListener('change',e=>{state.activityGoal=e.target.value;render()});$('activityDate')?.addEventListener('change',e=>{state.selectedDay=e.target.value;render()});$('activityWeek')?.addEventListener('change',e=>{state.selectedWeek=e.target.value;render()});$('activityMonth')?.addEventListener('change',e=>{state.selectedMonth=e.target.value;render()});$('goalExport')?.addEventListener('click',()=>exportPayments(state.goalId));$('exportPayments')?.addEventListener('click',()=>exportPayments());$('exportSessions')?.addEventListener('click',exportSessions)}
 $('goalForm').addEventListener('submit',saveGoal);$('entryForm').addEventListener('submit',saveEntry);['duration','durationUnit','reward','entryGoal'].forEach(id=>$(id).addEventListener('input',calcEntry));$('entryGoal').addEventListener('change',calcEntry);$('quickAdd').onclick=()=>openEntryDialog(state.page==='goal'?state.goalId:null);document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>$ (b.dataset.close).close()));
 document.querySelectorAll('.nav-button').forEach(b=>b.addEventListener('click',()=>setPage(b.dataset.page,1)));
-// Mobile page swipes: keep vertical scrolling native, reserve horizontal gestures for navigation.
-let swipeStart=null;
-const ignoredSwipeTarget=target=>!!(target instanceof Element&&target.closest('input,select,textarea,button,a,dialog,[data-no-swipe]'));
-function beginPageSwipe(e){
- if(e.pointerType!=='touch'&&e.pointerType!=='pen')return;
- if(!e.isPrimary||ignoredSwipeTarget(e.target)){swipeStart=null;return;}
- swipeStart={id:e.pointerId,x:e.clientX,y:e.clientY};
- try{$('view').setPointerCapture(e.pointerId)}catch{}
-}
-function finishPageSwipe(e){
- if(!swipeStart||e.pointerId!==swipeStart.id)return;
- const dx=e.clientX-swipeStart.x,dy=e.clientY-swipeStart.y;swipeStart=null;
- // Require a deliberate horizontal movement; short taps and vertical scrolls do nothing.
- if(Math.abs(dx)<48||Math.abs(dx)<Math.abs(dy)*1.2)return;
+// Full-content mobile swipe navigation.
+const swipeIgnoreSelector='input,select,textarea,button,a,dialog,[data-no-swipe]';
+let touchGesture=null;
+function pageForSwipe(dx){
  if(state.page==='goal'){
-  const tabs=['overview','activity','history'],i=tabs.indexOf(state.goalTab),next=Math.max(0,Math.min(tabs.length-1,i+(dx<0?1:-1)));
-  if(next!==i){state.goalTab=tabs[next];render()}
+  const tabs=['overview','activity','history'];
+  const current=tabs.indexOf(state.goalTab);
+  const next=Math.max(0,Math.min(tabs.length-1,current+(dx<0?1:-1)));
+  if(next!==current){state.goalTab=tabs[next];render()}
   return;
  }
- const pages=['overview','goals','activity','settings'],i=pages.indexOf(state.page),next=Math.max(0,Math.min(pages.length-1,i+(dx<0?1:-1)));
- if(next!==i)setPage(pages[next],dx<0?1:-1);
+ const pages=['overview','goals','activity','settings'];
+ const current=pages.indexOf(state.page);
+ const next=Math.max(0,Math.min(pages.length-1,current+(dx<0?1:-1)));
+ if(next!==current)setPage(pages[next],dx<0?1:-1);
 }
-$('view').addEventListener('pointerdown',beginPageSwipe,{passive:true});
-$('view').addEventListener('pointerup',finishPageSwipe,{passive:true});
-$('view').addEventListener('pointercancel',()=>{swipeStart=null},{passive:true});
-$('view').addEventListener('lostpointercapture',()=>{swipeStart=null},{passive:true});
-// Fallback for older touch-only browsers without Pointer Events.
-if(!('PointerEvent' in window)){
- let legacyStart=null;
- $('view').addEventListener('touchstart',e=>{if(e.touches.length!==1||ignoredSwipeTarget(e.target)){legacyStart=null;return}legacyStart={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
- $('view').addEventListener('touchend',e=>{if(!legacyStart||e.changedTouches.length!==1)return;const dx=e.changedTouches[0].clientX-legacyStart.x,dy=e.changedTouches[0].clientY-legacyStart.y;legacyStart=null;if(Math.abs(dx)<48||Math.abs(dx)<Math.abs(dy)*1.2)return;if(state.page==='goal'){const tabs=['overview','activity','history'],i=tabs.indexOf(state.goalTab),next=Math.max(0,Math.min(tabs.length-1,i+(dx<0?1:-1)));if(next!==i){state.goalTab=tabs[next];render()}return}const pages=['overview','goals','activity','settings'],i=pages.indexOf(state.page),next=Math.max(0,Math.min(pages.length-1,i+(dx<0?1:-1)));if(next!==i)setPage(pages[next],dx<0?1:-1)},{passive:true});
+function onTouchStart(e){
+ if(e.touches.length!==1||!(e.target instanceof Element)||e.target.closest(swipeIgnoreSelector)){
+  touchGesture=null;return;
+ }
+ if(!$('view').contains(e.target)){touchGesture=null;return;}
+ const t=e.touches[0];
+ touchGesture={x:t.clientX,y:t.clientY,dx:0,dy:0,horizontal:false};
 }
+function onTouchMove(e){
+ if(!touchGesture||e.touches.length!==1)return;
+ const t=e.touches[0];
+ touchGesture.dx=t.clientX-touchGesture.x;
+ touchGesture.dy=t.clientY-touchGesture.y;
+ // Wait for directional intent. Once horizontal, cancel browser takeover so the
+ // gesture is handled by OIKOS; vertical movement remains native page scrolling.
+ if(Math.abs(touchGesture.dx)>12&&Math.abs(touchGesture.dx)>Math.abs(touchGesture.dy)*1.15){
+  touchGesture.horizontal=true;
+  if(e.cancelable)e.preventDefault();
+ }
+}
+function onTouchEnd(){
+ if(!touchGesture)return;
+ const gesture=touchGesture;touchGesture=null;
+ if(!gesture.horizontal||Math.abs(gesture.dx)<48||Math.abs(gesture.dx)<Math.abs(gesture.dy)*1.2)return;
+ pageForSwipe(gesture.dx);
+}
+$('view').addEventListener('touchstart',onTouchStart,{passive:true,capture:true});
+$('view').addEventListener('touchmove',onTouchMove,{passive:false,capture:true});
+$('view').addEventListener('touchend',onTouchEnd,{passive:true,capture:true});
+$('view').addEventListener('touchcancel',()=>{touchGesture=null},{passive:true,capture:true});
 setInterval(()=>{if(activeSession){const el=$('liveDuration');if(el)el.textContent=`${activeSession.goalName||goalName(activeSession.goalId)} · ${fmtDuration(Date.now()-new Date(activeSession.startedAt).getTime())}`}},1000);
 function initServiceWorkerUpdates(){
  if(!('serviceWorker' in navigator)||!/^https?:$/.test(location.protocol))return;

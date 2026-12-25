@@ -1,4 +1,4 @@
-const CACHE = 'oikos-pwa-v3';
+const CACHE = 'oikos-pwa-v4';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './oikos-mark.svg'];
 
 // One-time migration: the previous OIKOS worker had no update prompt.
